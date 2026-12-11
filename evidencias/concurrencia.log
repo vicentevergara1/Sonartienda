@@ -1,0 +1,6 @@
+A folio 9001 pendiente
+B solicita una unidad de VIN-01
+A confirma el folio 9001
+B ORA-20003: Stock insuficiente: VIN-01
+Saldo VIN-01 = 0
+Ventas con folio 9001 o 9002 = 1

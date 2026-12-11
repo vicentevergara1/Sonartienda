@@ -1,0 +1,157 @@
+
+PRODUCT                                       VERSION_FULL
+--------------------------------------------- ----------------
+Oracle Database 21c Express Edition           21.3.0.0.0
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Index created.
+
+
+Index created.
+
+
+Table created.
+
+
+Trigger created.
+
+No errors.
+
+Trigger created.
+
+No errors.
+
+Package created.
+
+No errors.
+
+Package body created.
+
+No errors.
+
+Function created.
+
+No errors.
+
+Function created.
+
+No errors.
+
+Procedure created.
+
+No errors.
+
+Procedure created.
+
+No errors.
+
+PL/SQL procedure successfully completed.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+PL/SQL procedure successfully completed.
+
+
+Commit complete.
+
+Informe del 10 de junio (fin excluido)
+CD-01 unidades=1 CLP=12000 stock_actual=3
+CD CLP=12000
+COL-01 unidades=0 CLP=0 stock_actual=1 REPONER
+Coleccionable CLP=0
+VIN-01 unidades=2 CLP=50000 stock_actual=2 REPONER
+VIN-02 unidades=0 CLP=0 stock_actual=6
+Vinilo CLP=50000
+TOTAL CLP=62000 alertas_actuales=2
+
+Call completed.
+
+Historial completo
+CD-01 unidades=1 CLP=12000 stock_actual=3
+CD CLP=12000
+COL-01 unidades=2 CLP=8000 stock_actual=1 REPONER
+Coleccionable CLP=8000
+VIN-01 unidades=3 CLP=75000 stock_actual=2 REPONER
+VIN-02 unidades=0 CLP=0 stock_actual=6
+Vinilo CLP=75000
+TOTAL CLP=95000 alertas_actuales=2
+
+Call completed.
+
+
+       CLP    ALERTAS
+---------- ----------
+     95000          2
+
+OK 1 sin errores de compilacion en el esquema de prueba
+OK 2 dos ventas
+OK 3 cuatro lineas y seis unidades
+OK 4 junio CLP 95000
+OK 5 fin excluido CLP 62000
+OK 6 segundo dia CLP 33000
+OK 7 periodo vacio
+OK 8 dos alertas
+OK 9 saldos por SKU
+OK 10 cuatro sentencias de detalle
+OK 11 precio historico invariable
+OK 12 rechazo -20005 folio 1001
+OK 13 rechazo -20004 folio 3000
+OK 14 rechazo -20001 folio 3001
+OK 15 rechazo -20001 folio 3002
+OK 16 rechazo -20002 folio 3003
+OK 17 rechazo -20003 folio 3004
+OK 18 rechazo -20005 folio 3005
+OK 19 rechazo -20007 folio 0
+OK 20 sin cabeceras parciales
+OK 21 reversion del primer descuento
+OK 22 sin eventos de ventas fallidas
+OK 23 se conserva el trabajo previo del cliente
+OK 24 dos filas y un evento por sentencia
+OK 25 dos descuentos y alerta al igualar el minimo
+OK 26 detalle inmutable
+OK 27 clave foranea
+OK 28 restriccion de stock
+OK 29 intervalo invalido
+OK 30 lote de 1000 ventas CLP 30000000
+OK 31 ultima unidad vendida sin saldo negativo
+CD-01 unidades=0 CLP=0 stock_actual=2 REPONER
+CD CLP=0
+COL-01 unidades=0 CLP=0 stock_actual=1 REPONER
+Coleccionable CLP=0
+VIN-02 unidades=1000 CLP=30000000 stock_actual=0 REPONER
+VIN-01 unidades=0 CLP=0 stock_actual=1 REPONER
+Vinilo CLP=30000000
+TOTAL CLP=30000000 alertas_actuales=4
+OK 32 estado original restablecido
+ORACLE OK 32 controles
+CD-01 unidades=1 CLP=12000 stock_actual=3
+CD CLP=12000
+COL-01 unidades=2 CLP=8000 stock_actual=1 REPONER
+Coleccionable CLP=8000
+VIN-01 unidades=3 CLP=75000 stock_actual=2 REPONER
+VIN-02 unidades=0 CLP=0 stock_actual=6
+Vinilo CLP=75000
+TOTAL CLP=95000 alertas_actuales=2
+
+PL/SQL procedure successfully completed.
+

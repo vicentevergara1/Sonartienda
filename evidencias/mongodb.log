@@ -1,0 +1,19 @@
+MongoDB 8.0.40 / mongosh 2.14.3
+OK 1 exportacion de cuatro productos y dos ventas
+OK 2 referencias y SKU sin repetir por venta
+OK 3 productos coincide con Oracle
+OK 4 ventas coincide con Oracle
+OK 5 CREATE PRUEBA-01
+OK 6 READ stock=2
+OK 7 UPDATE stock=1
+OK 8 stock negativo (codigo 121)
+OK 9 SKU duplicado (codigo 11000)
+OK 10 DELETE sin documento residual
+OK 11 venta sin lineas (codigo 121)
+OK 12 reposicion COL-01 y VIN-01
+ALERTAS [{"_id":"COL-01","nombre":"Pin Estrella","categoria":"Coleccionable","precio":4000,"stock":1,"minimo":2},{"_id":"VIN-01","nombre":"Lado Sur","categoria":"Vinilo","precio":25000,"stock":2,"minimo":3}]
+VENTAS [{"_id":1001,"unidades":3,"clp":62000},{"_id":1002,"unidades":3,"clp":33000}]
+OK 13 importes por folio
+OK 14 junio CLP 95000 y seis unidades
+OK 15 estado final de ambas colecciones
+MONGODB OK 15 controles
