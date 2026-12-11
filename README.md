@@ -12,13 +12,13 @@ Descarga y descomprime el proyecto. Abre **[web/index.html](web/index.html)** co
 
 Este es el ejemplo que preparé para explicar cuándo hay que reponer un producto.
 
-1. Entra a **Demo 001D**. Al inicio hay dos ventas por un total de $95.000 y dos productos por reponer.
-2. Abre **Productos del examen** y elige **Latitud**. Hay 6 copias a $30.000 cada una.
-3. Cambia la cantidad a **4**, presiona **Añadir al carrito** y después **Simular compra**.
+1. Al final de la página, en la columna **Tienda**, entra a **Ventas y stock**. Al inicio hay dos ventas por un total de $95.000 y dos productos por reponer.
+2. Abre **Selección especial** y elige **Latitud**. Hay 6 copias a $30.000 cada una.
+3. Cambia la cantidad a **4**, presiona **Añadir al carrito** y después **Finalizar compra**.
 4. En el comprobante **1003**, abre **Ver documento JSON**. Ahí se ven el código `VIN-02`, la cantidad y el precio unitario.
 5. Selecciona **Ver ventas y stock**. Quedan 2 copias de Latitud, justo el mínimo. Por eso ya aparece en **Por reponer**, aunque todavía queden discos para vender.
 
-Con esa venta se llega a **$215.000**, 10 unidades vendidas y 3 productos por reponer. Para repetir el ejemplo, usa **Demo 001D → Reiniciar demo → Sí, reiniciar**.
+Con esa venta se llega a **$215.000**, 10 unidades vendidas y 3 productos por reponer. Para repetir el ejemplo, usa **Ventas y stock → Restablecer datos → Sí, restablecer**.
 
 La página usa una copia de los cuatro productos y los dos comprobantes de [sonar.json](mongodb/sonar.json). Las compras nuevas quedan en el navegador. No se hacen cobros ni se escriben datos en Oracle o MongoDB.
 

@@ -32,8 +32,6 @@ header{position:relative;z-index:2}
 .carro,.menu{display:flex;align-items:center;justify-content:center;color:white;background:var(--ladrillo)}
 .carro{padding:12px 24px;gap:6px;font-size:20px;line-height:20px;font-weight:600;border-radius:15px;white-space:nowrap}
 .carro:hover,.menu:hover,.primario:hover{background:#781d0c}
-.demo{position:absolute;right:0;color:#62646a;font-size:13px;font-weight:600;border-bottom:1px dotted #999}
-.demo:hover{color:var(--ladrillo);border-color:var(--ladrillo)}
 .menu{display:none}
 #categorias{border-block:1px solid #b5b9bd;padding:10px}
 #categorias div{display:flex;gap:20px;max-width:1380px;margin:auto}
@@ -145,7 +143,6 @@ pre{font:14px/1.56 monospace;background:#f7f6f4;overflow:auto;padding:14px}
   .portada{min-height:300px}
 }
 @media (max-width:1200px){
-  .demo{font-size:12px}
   #categorias div{gap:15px}
 }
 @media (max-width:1024px){
@@ -153,7 +150,6 @@ pre{font:14px/1.56 monospace;background:#f7f6f4;overflow:auto;padding:14px}
   .carro{margin-right:auto}
   .con-total .carro{padding-inline:12px;font-size:16px}
   .menu{display:flex;border-radius:3px;width:33px;height:33px;flex-shrink:0}
-  .demo{right:45px}
   #categorias{display:none;border:none}
   #categorias.abierto{display:block;position:absolute;left:0;right:0;background:#fff;box-shadow:0 10px 15px #0001}
   #categorias div{flex-direction:column;gap:0}
@@ -165,17 +161,14 @@ pre{font:14px/1.56 monospace;background:#f7f6f4;overflow:auto;padding:14px}
 }
 @media (min-width:768px) and (max-width:850px){
   .con-total .carro{padding-inline:7px;font-size:14px}
-  .demo{font-size:11px;right:40px}
 }
 @media (max-width:767px){
   body{font-size:13.68px}
   .cabecera{width:calc(100% - 20px);grid-template-columns:100%;padding:10px 0}
   #buscar,#resultados{width:100%}
-  .acciones{display:grid;grid-template-columns:22% 35% 43%;grid-template-areas:"demo cart menu";justify-items:center}
-  .demo{grid-area:demo;position:static;line-height:1.4;font-size:11px}
+  .acciones{display:grid;grid-template-columns:22% 35% 43%;grid-template-areas:". cart menu";justify-items:center}
   .carro{grid-area:cart;margin:0;font-size:20px}
-  .con-total{grid-template-columns:22% 44% 34%}
-  .con-total .carro{font-size:16px;padding:12px}
+  .con-total .carro{font-size:16px;padding:12px 10px;min-width:max-content}
   .menu{grid-area:menu;transform:translate(9px,5px)}
   .grilla{grid-template-columns:minmax(0,1fr)}
   .disco{min-height:0}
@@ -200,8 +193,6 @@ pre{font:14px/1.56 monospace;background:#f7f6f4;overflow:auto;padding:14px}
 }
 @media (max-width:355px){
   .con-total .carro{font-size:14px;padding-inline:6px;gap:3px}
-  .demo{font-size:10px}
-  .carro{padding:12px}
 }
 
 /* Mantiene visibles los cuatro saldos del ejemplo al proyectar desde un notebook. */

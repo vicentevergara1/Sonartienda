@@ -6,8 +6,8 @@ const secciones = {
   tornamesas: "Tornamesas", accesorios: "Accesorios", funkos: "Funkos",
   libros: "Libros", otros: "Otros"
 };
-const examen = muestra.productos.map(p => ({ ...p, sku: p._id, secciones: ["examen"] }));
-const productos = [...vitrina, ...examen];
+const seleccion = muestra.productos.map(p => ({ ...p, sku: p._id, secciones: ["seleccion"] }));
+const productos = [...vitrina, ...seleccion];
 const porSku = new Map(productos.map(p => [p.sku, p]));
 const clave = "sonartienda.001d.v1";
 const ventana = $("#ventana");
@@ -95,11 +95,11 @@ function detalle(p) {
     <article class="detalle">
       <div class="foto-grande">${imagen(p)}</div>
       <div class="datos">
-        <a class="texto" href="${catalogo(seccion)}">‹ Volver a ${secciones[seccion] || "productos del examen"}</a>
+        <a class="texto" href="${catalogo(seccion)}">‹ Volver a ${secciones[seccion] || "la selección especial"}</a>
         <h1>${texto(p.nombre)}</h1>
         <p class="rubro">${texto(p.categoria)}</p>
         ${titulo.length ? `<p class="meta">${texto(artista)}<br>${texto(titulo.join(" – "))}</p>` : ""}
-        <p class="meta">Código de muestra: ${p.sku}</p>
+        <p class="meta">SKU: ${p.sku}</p>
         <h2>${disponibles ? "En Stock" : "Agotado"}</h2>
         <strong>${pesos(p.precio)}</strong>
         <p><b>Disponibilidad:</b> <span class="disponible">${disponibles} ${disponibles === 1 ? "unidad" : "unidades"}</span>
@@ -110,7 +110,6 @@ function detalle(p) {
             <button class="primario">Añadir al carrito</button>
           </form>` : disponibles ? '<button class="primario" data-accion="carro">Ver carrito</button>' :
           '<button class="secundario" data-accion="panel">Consultar el inventario</button>'}
-        <small>* Simulación académica. Las existencias son de prueba.</small>
       </div>
     </article>
     ${relacionados.length ? '<section class="relacionados"><h2>Productos relacionados</h2>' + tarjetas(relacionados) + '</section>' : ''}`;
@@ -146,15 +145,15 @@ function pintar() {
     try { consulta = decodeURIComponent(valor || "").trim(); } catch { consulta = ""; }
   }
   const producto = accion === "producto" && porSku.get(valor);
-  const seccion = accion === "categorias" && (Object.hasOwn(secciones, valor) || valor === "examen") ? valor : "vinilos";
+  const seccion = accion === "categorias" && (Object.hasOwn(secciones, valor) || valor === "seleccion") ? valor : "vinilos";
   const titulo = producto ? producto.nombre : consulta ? "Resultados para “" + consulta + "”"
-    : seccion === "examen" ? "PRODUCTOS DEL EXAMEN" : secciones[seccion].toUpperCase();
+    : seccion === "seleccion" ? "SELECCIÓN ESPECIAL" : secciones[seccion].toUpperCase();
   const nav = Object.entries(secciones).map(([id,nombre]) =>
     `<a href="${catalogo(id)}" ${!producto && !consulta && id === seccion ? 'aria-current="page"' : ""}>${nombre}</a>`
   ).join("");
   $("#categorias").innerHTML = "<div>" + nav + "</div>";
   $("#explorar").innerHTML = nav;
-  document.title = titulo + " – Sonar Tienda · Simulación 001D";
+  document.title = titulo + " – Sonar Tienda";
   campo.value = consulta;
   resultados.hidden = true;
   document.body.classList.toggle("ficha", !!producto);
@@ -204,9 +203,9 @@ function carrito() {
   }).join("") + `
     <div class="resumen">
       <div class="total">Total <span>${pesos(importe(items))}</span></div>
-      <p class="nota">Venta de prueba. No hay cobro ni envío.</p>
+      <p class="nota">Compra simulada, sin cobros ni envíos.</p>
       <p class="error" role="alert"></p>
-      <button class="primario" data-accion="confirmar">Simular compra</button>
+      <button class="primario" data-accion="confirmar">Finalizar compra</button>
       <button class="secundario" data-accion="cerrar">Seguir comprando</button>
     </div>`, true);
 }
@@ -232,8 +231,8 @@ function confirmar() {
 function comprobante(venta, nueva=false) {
   const esMuestra = muestra.ventas.includes(venta);
   abrir("Comprobante " + venta._id, `
-    ${nueva ? '<p class="avance">Compra simulada. El inventario se actualizó.</p>' : ""}
-    <p class="nota">${venta.fecha.slice(0,10).split("-").reverse().join("/")} · ${esMuestra ? "Ejemplo de sonar.json" : "Simulación local sin cobro"}</p>
+    ${nueva ? '<p class="avance">Compra simulada registrada.</p>' : ""}
+    <p class="nota">${venta.fecha.slice(0,10).split("-").reverse().join("/")} · ${esMuestra ? "Venta en tienda" : "Pedido en línea sin cobro"}</p>
     <table>
       <thead><tr><th>Producto</th><th>Cant.</th><th>Precio</th><th>Subtotal</th></tr></thead>
       <tbody>${venta.items.map(i => `<tr><td>${texto(porSku.get(i.sku).nombre)}<small>${i.sku}</small></td>
@@ -252,7 +251,6 @@ function panel() {
   const items = ventas.flatMap(v => v.items);
   const alertas = productos.filter(p => saldo(p) <= p.minimo);
   abrir("Ventas y stock", `
-    <p class="nota">Base de datos 001D · Los folios 1001 y 1002 vienen de sonar.json. Las compras nuevas son locales.</p>
     <div class="cifras">
       <div><strong>${pesos(importe(items))}</strong><small>Ventas acumuladas</small></div>
       <div><strong>${ventas.length}</strong><small>Comprobantes</small></div>
@@ -260,29 +258,29 @@ function panel() {
       <div><strong>${alertas.length}</strong><small>Por reponer</small></div>
     </div>
     <div class="botones">
-      <a class="primario" href="#/categorias/examen/">Productos del examen</a>
-      <button class="secundario" data-accion="reiniciar">Reiniciar demo</button>
+      <a class="primario" href="#/categorias/seleccion/">Selección especial</a>
+      <button class="secundario" data-accion="reiniciar">Restablecer datos</button>
     </div>
     <h3>Comprobantes</h3>
     <table>
       <thead><tr><th>Folio y origen</th><th>Unidades</th><th>Total</th></tr></thead>
       <tbody>${ventas.reverse().map(v => `<tr>
-        <td><button data-accion="folio" data-folio="${v._id}">#${v._id} · ${muestra.ventas.includes(v) ? "Examen" : "Simulación"} ›</button></td>
+        <td><button data-accion="folio" data-folio="${v._id}">#${v._id} · ${muestra.ventas.includes(v) ? "Tienda" : "En línea"} ›</button></td>
         <td>${unidades(v.items)}</td><td>${pesos(importe(v.items))}</td></tr>`).join("")}</tbody>
     </table>
     <div class="fila"><h3>Inventario</h3><select id="filtro" aria-label="Filtrar inventario">
-      <option value="usados">Examen y nuevas ventas</option>
+      <option value="usados">Selección y ventas</option>
       <option value="alertas">Por reponer</option>
       <option value="todos">Todos los productos</option>
     </select></div>
     <table><thead><tr><th>Producto</th><th>Stock</th><th>Mínimo</th><th>Estado</th></tr></thead>
       <tbody id="inventario"></tbody></table>
-    <p class="fuente">Hay que reponer cuando el stock es menor o igual al mínimo. La demo no modifica Oracle ni MongoDB.</p>`);
+    <p class="fuente">Hay que reponer cuando el stock es menor o igual al mínimo.</p>`);
   const usados = new Set(items.map(i => i.sku));
   function inventario() {
     const filtro = $("#filtro").value;
     const lista = filtro === "alertas" ? alertas : filtro === "todos" ? productos :
-      [...examen, ...vitrina.filter(p => usados.has(p.sku))];
+      [...seleccion, ...vitrina.filter(p => usados.has(p.sku))];
     $("#inventario").innerHTML = lista.map(p => `<tr>
       <td><a href="${ficha(p)}">${texto(p.nombre)}</a><small>${p.sku}</small></td>
       <td>${saldo(p)}</td><td>${p.minimo}</td>
@@ -364,15 +362,15 @@ document.addEventListener("click", e => {
       break;
     }
     case "reiniciar":
-      abrir("¿Reiniciar la demo?", `<p>Se vaciará el carrito y se quitarán las compras simuladas. Los folios 1001 y 1002 se conservarán.</p>
-        <div class="botones"><button class="primario" data-accion="restaurar">Sí, reiniciar</button><button class="secundario" data-accion="panel">Cancelar</button></div>`);
+      abrir("¿Restablecer los datos?", `<p>Se vaciará el carrito y se quitarán las compras simuladas. Los folios 1001 y 1002 se conservarán.</p>
+        <div class="botones"><button class="primario" data-accion="restaurar">Sí, restablecer</button><button class="secundario" data-accion="panel">Cancelar</button></div>`);
       break;
     case "restaurar":
       estado = inicial();
       guardar();
       location.hash = catalogo("vinilos");
       navegar();
-      avisar("Demo reiniciada. Se recuperaron los saldos iniciales.");
+      avisar("Se recuperaron los saldos iniciales.");
       break;
   }
 });
