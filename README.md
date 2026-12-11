@@ -1,5 +1,7 @@
 # Sonartienda
 
+**[Abrir la tienda en GitHub Pages](https://vicentevergara1.github.io/Sonartienda/web/)**
+
 **Duoc UC · Ingeniería en Informática · Taller de Base de Datos (BDY1103) · Sección 001D**
 
 En las evaluaciones del ramo trabajé con Sonartienda, una tienda de música de Providencia. Para el examen transversal quise probar qué pasaría si dos cajas intentaran vender las últimas copias del mismo vinilo al mismo tiempo.
@@ -8,7 +10,7 @@ Armé la parte de ventas en Oracle con PL/SQL y usé MongoDB para consultar cada
 
 ## Cómo probar la tienda
 
-Descarga y descomprime el proyecto. Abre **[web/index.html](web/index.html)** con doble clic en Chrome o Edge. En el ZIP de la entrega está en `Codigo/web/index.html`. Las imágenes y las fuentes vienen incluidas, así que puedes hacer la demostración sin internet.
+Para verla sin conexión, descarga y descomprime el proyecto. Abre **[web/index.html](web/index.html)** con doble clic en Chrome o Edge. En el ZIP de la entrega está en `Codigo/web/index.html`. Las imágenes y las fuentes vienen incluidas, así que puedes hacer la demostración sin internet.
 
 Este es el ejemplo que preparé para explicar cuándo hay que reponer un producto.
 

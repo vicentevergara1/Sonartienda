@@ -1,0 +1,6 @@
+# GitHub Pages publica la tienda. La documentación y los scripts se consultan en el repositorio.
+exclude:
+  - README.md
+  - evidencias
+  - mongodb
+  - oracle
