@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#942e18">
+  <title>Vinilos – Sonar Tienda · Simulación 001D</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilos.css">
+  <script src="catalogo.js" defer></script>
+  <script src="muestra.js" defer></script>
+  <script src="tienda.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#principal">Ir al contenido</a>
+  <header>
+    <div class="cabecera">
+      <form role="search" id="buscar">
+        <input type="search" name="q" placeholder="Buscar ..." aria-label="Buscar por artista, título o código" autocomplete="off" maxlength="100" aria-controls="resultados">
+        <div id="resultados" hidden></div>
+      </form>
+      <a class="logo" href="#/categorias/vinilos/" aria-label="Sonar Tienda, volver a Vinilos">
+        <img width="273" height="41" src="assets/sonar.png" alt="Sonar, no sólo música">
+      </a>
+      <div class="acciones">
+        <button class="carro" data-accion="carro" aria-label="Abrir carrito">
+          <span id="total">$0</span>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M1 1.5h3l2.4 12.1a3 3 0 0 0 3 2.9H21M5 4.5h18L21.9 11a2 2 0 0 1-2 1.5H6.4"/>
+            <circle cx="9" cy="20.5" r="1.95"/><circle cx="19" cy="20.5" r="1.95"/>
+          </svg>
+        </button>
+        <button class="demo" data-accion="panel" title="Ver ventas y stock de la simulación" aria-label="Demo 001D, ver ventas y stock">Demo 001D</button>
+        <button class="menu" data-accion="menu" aria-controls="categorias" aria-expanded="false" aria-label="Menú de categorías">
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav id="categorias" aria-label="Categorías"></nav>
+  </header>
+  <main id="principal" tabindex="-1"></main>
+  <noscript>Activa JavaScript en tu navegador para recorrer la tienda simulada.</noscript>
+  <footer>
+    <div class="pie">
+      <div>
+        <a href="#/categorias/vinilos/"><img src="assets/sonar.png" width="273" height="41" alt="Sonar, no sólo música"></a>
+        <p>Esta vitrina recrea una tienda de música de Providencia. Aquí puedes buscar discos, revisar distintas ediciones y simular una compra para ver cómo cambia el inventario.</p>
+      </div>
+      <div>
+        <h2>Explorar</h2>
+        <nav id="explorar" aria-label="Explorar productos"></nav>
+      </div>
+      <div>
+        <h2>Proyecto 001D</h2>
+        <button data-accion="panel">Ventas y stock</button>
+        <a href="#/categorias/examen/">Productos del examen</a>
+        <a href="https://github.com/vicentevergara1/Sonartienda" rel="noopener noreferrer" target="_blank">Código en GitHub ↗</a>
+      </div>
+      <div>
+        <h2>Importante</h2>
+        <p>Simulación académica de Duoc UC. Los pedidos se guardan en este navegador. No se realizan pagos, envíos ni reservas reales.</p>
+        <a href="https://www.sonartienda.cl/categorias/vinilos/" rel="noopener noreferrer" target="_blank">Ver la tienda original ↗</a>
+      </div>
+    </div>
+    <div class="creditos"><div>BDY1103 · Base de datos 001D &nbsp; / &nbsp; Logo y catálogo de referencia de Sonar Tienda.</div></div>
+  </footer>
+  <dialog id="ventana" aria-labelledby="titulo-dialogo">
+    <div class="interior"></div>
+  </dialog>
+  <button class="subir" aria-label="Volver arriba" data-accion="subir" hidden>↑</button>
+  <div id="aviso" role="status" aria-live="polite"></div>
+</body>
+</html>

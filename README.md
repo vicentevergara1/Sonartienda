@@ -1,31 +1,52 @@
 # Sonartienda
 
-Taller de Base de Datos BDY1103, sección 001D. Caso académico de una tienda de música y coleccionables de Providencia. Los productos, fechas e importes son ficticios.
+**Duoc UC · Ingeniería en Informática · Taller de Base de Datos (BDY1103) · Sección 001D**
 
-Oracle registra la venta, fija el precio del momento y actualiza las existencias. SQL*Plus exporta el catálogo y los comprobantes a [sonar.json](mongodb/sonar.json). MongoDB carga esa copia y calcula los importes por folio. La transferencia es manual y unidireccional. El ejemplo está acotado al conjunto de prueba.
+En las evaluaciones del ramo trabajé con Sonartienda, una tienda de música de Providencia. Para el examen transversal quise probar qué pasaría si dos cajas intentaran vender las últimas copias del mismo vinilo al mismo tiempo.
 
-## Resultados comprobados
+Armé la parte de ventas en Oracle con PL/SQL y usé MongoDB para consultar cada comprobante con sus productos. También hice una página para mostrar en la presentación qué pasa con el stock cuando alguien compra un disco.
 
-| Control | Resultado | Registro |
-|---|---|---|
-| Oracle Database XE 21.3 con SQL*Plus | 32 controles, incluida la reversión de un lote de 1.000 ventas | [oracle.log](evidencias/oracle.log) |
-| Dos sesiones Oracle en un esquema independiente | Una venta aceptada, la segunda con ORA-20003 y saldo cero | [concurrencia.log](evidencias/concurrencia.log) |
-| MongoDB 8.0.40 con mongosh 2.14.3 | 15 controles en dos ejecuciones sucesivas con idéntica salida | [mongodb.log](evidencias/mongodb.log) |
+## Cómo probar la tienda
 
-Oracle 19c queda pendiente de ejecución. Los scripts utilizan sintaxis orientada a 19c. La versión de prueba fue XE 21c.
+Descarga y descomprime el proyecto. Abre **[web/index.html](web/index.html)** con doble clic en Chrome o Edge. En el ZIP de la entrega está en `Codigo/web/index.html`. Las imágenes y las fuentes vienen incluidas, así que puedes hacer la demostración sin internet.
 
-## 1. Preparación
+Este es el ejemplo que preparé para explicar cuándo hay que reponer un producto.
 
-Usa SQL*Plus y mongosh. Para obtener la carpeta desde GitHub, ejecuta lo siguiente en una terminal.
+1. Entra a **Demo 001D**. Al inicio hay dos ventas por un total de $95.000 y dos productos por reponer.
+2. Abre **Productos del examen** y elige **Latitud**. Hay 6 copias a $30.000 cada una.
+3. Cambia la cantidad a **4**, presiona **Añadir al carrito** y después **Simular compra**.
+4. En el comprobante **1003**, abre **Ver documento JSON**. Ahí se ven el código `VIN-02`, la cantidad y el precio unitario.
+5. Selecciona **Ver ventas y stock**. Quedan 2 copias de Latitud, justo el mínimo. Por eso ya aparece en **Por reponer**, aunque todavía queden discos para vender.
+
+Con esa venta se llega a **$215.000**, 10 unidades vendidas y 3 productos por reponer. Para repetir el ejemplo, usa **Demo 001D → Reiniciar demo → Sí, reiniciar**.
+
+La página usa una copia de los cuatro productos y los dos comprobantes de [sonar.json](mongodb/sonar.json). Las compras nuevas quedan en el navegador. No se hacen cobros ni se escriben datos en Oracle o MongoDB.
+
+## Cómo resolví la venta
+
+En [02_ventas.sql](oracle/02_ventas.sql) dejé el registro de la venta en `pkg_ventas.registrar`. El trigger `tr_detalle_fila` usa `SELECT ... FOR UPDATE` para bloquear la fila del producto mientras la caja revisa el stock y descuenta las unidades. Si otra caja pide el mismo disco, espera a que termine la primera y revisa cuántas copias quedan.
+
+Una de las pruebas que más me sirve para explicar esto es la del folio 3004 en [05_pruebas.sql](oracle/05_pruebas.sql). Intento vender un CD de *Mar Adentro* y tres vinilos de *Lado Sur*, pero solo quedan dos vinilos. El procedimiento vuelve al `SAVEPOINT` del inicio de la venta. Así recupero el CD que ya se había descontado y evito que quede un comprobante a medias.
+
+Guardé el precio unitario en el detalle porque, si mañana cambia el precio de un vinilo, la venta de hoy tiene que seguir sumando lo mismo.
+
+Para pasar los datos a MongoDB usé [06_exportar.sql](oracle/06_exportar.sql). SQL*Plus genera un JSON que después lee [sonar.js](mongodb/sonar.js). Cada venta queda en un solo documento con un arreglo `items`. La copia se hace manualmente desde Oracle hacia MongoDB.
+
+## 1. Preparar el proyecto
+
+Para ejecutar los scripts uso SQL*Plus y mongosh. Si tienes Git, puedes clonar el repositorio desde la terminal.
 
 ```sh
 git clone https://github.com/vicentevergara1/Sonartienda.git
 cd Sonartienda
 ```
 
-Si descargaste el ZIP de entrega, abre la terminal en la carpeta `Codigo` que contiene este README. Ejecuta todos los comandos desde ese directorio. Conserva una copia de los registros si deseas contrastarlos con los nuevos. El instalador escribe `evidencias/oracle.log` y `mongodb/sonar.json`.
+Si ya tienes el ZIP de la entrega, abre una terminal en `Codigo`. Todos los comandos parten desde la carpeta que contiene este README. El instalador vuelve a generar `evidencias/oracle.log` y `mongodb/sonar.json`. Guarda una copia antes si quieres comparar los resultados.
 
-Necesitas **un esquema de prueba nuevo** en una PDB, con cuota en su tablespace y permisos CREATE SESSION, CREATE TABLE, CREATE SEQUENCE, CREATE PROCEDURE y CREATE TRIGGER. Si ya tienes el esquema, omite el siguiente ejemplo. Solo un administrador de la PDB puede aprovisionarlo. En SQL*Plus, con una cuenta administradora conectada a esa PDB y un tablespace USERS disponible, usa una clave local alfanumérica que cumpla la política de tu instancia.
+<details>
+<summary>Crear el usuario de prueba en Oracle</summary>
+
+Usa un esquema nuevo en una PDB. Si ya lo tienes con los permisos y la cuota necesarios, puedes saltarte este paso. Para crear el usuario, entra a esa PDB con una cuenta administradora en SQL*Plus. Este ejemplo supone que existe el tablespace `USERS`. Elige una clave local que cumpla las reglas de tu instalación.
 
 ```sql
 SET VERIFY OFF
@@ -35,36 +56,27 @@ UNDEFINE clave
 GRANT CREATE SESSION, CREATE TABLE, CREATE SEQUENCE, CREATE PROCEDURE, CREATE TRIGGER TO sonar;
 ```
 
-## 2. Ejecución de Oracle
+</details>
 
-En una terminal, inicia SQL*Plus con tu usuario. Cambia el servicio XEPDB1 por el de tu instalación si corresponde, por ejemplo ORCLPDB1. SQL*Plus solicita la contraseña.
+## 2. Ejecutar Oracle
+
+En la terminal, cambia `XEPDB1` por el servicio de tu PDB si es distinto. SQL*Plus te pedirá la contraseña.
 
 ```sh
 sqlplus -L sonar@//localhost:1521/XEPDB1
 ```
 
-En el indicador SQL, ejecuta el instalador una sola vez.
+Ejecuta el instalador una vez en SQL*Plus.
 
 ```sql
 @oracle/instalar.sql
 ```
 
-Espera `ORACLE OK 32 controles` y el aviso de exportación. Los archivos numerados se ejecutan en orden. La instalación crea las tablas y confirma el conjunto inicial de dos ventas. El DDL de Oracle confirma cambios implícitamente. Ante una instalación parcial, revisa el primer error y usa un esquema nuevo. El error -20010 protege los objetos existentes.
+Al final deberías ver `ORACLE OK 32 controles` y el aviso de exportación. El instalador crea los objetos, carga los datos iniciales y confirma las dos ventas del ejemplo. Si detecta objetos del proyecto, se detiene con `ORA-20010`. Si la instalación quedó a medias, revisa el primer error y usa otro esquema nuevo, porque Oracle confirma los cambios de estructura automáticamente.
 
-Para repetir la demostración sobre los datos originales en una sesión de prueba sin trabajo pendiente, usa lo siguiente en SQL*Plus.
+### Probar una venta y deshacerla
 
-```sql
-SET SERVEROUTPUT ON SIZE UNLIMITED
-@oracle/05_pruebas.sql
-CALL p_informe(DATE '2026-06-01', DATE '2026-07-01');
-CALL p_cierre();
-SELECT f_ingresos(DATE '2026-06-01', DATE '2026-07-01') AS clp, f_alertas() AS alertas FROM dual;
-SELECT sku, stock, minimo FROM productos WHERE stock <= minimo ORDER BY sku;
-@oracle/06_exportar.sql
-EXIT
-```
-
-El inicio es inclusivo y el fin exclusivo. El stock y el mínimo son actuales. Las pruebas revierten sus cambios. Los procedimientos de reporte imprimen por DBMS_OUTPUT. Las funciones devuelven números. El siguiente bloque ilustra una llamada de caja reversible. Ejecútalo en una sesión de prueba independiente.
+En una sesión de prueba sin cambios pendientes, ejecuta este bloque. El stock de **Lado Sur** baja de 2 a 1 y vuelve a 2 después del `ROLLBACK`. Dejé el `COMMIT` en manos de quien llama al procedimiento para poder hacer esta prueba.
 
 ```sql
 BEGIN
@@ -77,21 +89,36 @@ ROLLBACK;
 SELECT stock FROM productos WHERE sku = 'VIN-01';
 ```
 
-El primer saldo esperado es 1 y el segundo es 2. En una aplicación, concede EXECUTE sobre la interfaz necesaria y evita permisos directos de escritura en las tablas. El cliente decide si confirma o revierte la transacción.
+### Repetir las pruebas y consultar junio
 
-## 3. Ejecución de MongoDB
+Con los datos originales puedes volver a ejecutar los controles, revisar el cierre y exportar los resultados. Las pruebas deshacen sus cambios. Para consultar junio uso desde el 1 de junio inclusive hasta el 1 de julio sin incluirlo.
 
-Con MongoDB iniciado, usa la terminal del mismo directorio. Ajusta la conexión si tu servidor usa otro puerto o autenticación. La cuenta necesita permiso para crear colecciones e índices y ejecutar CRUD en `sonartienda_eft`.
+```sql
+SET SERVEROUTPUT ON SIZE UNLIMITED
+@oracle/05_pruebas.sql
+CALL p_informe(DATE '2026-06-01', DATE '2026-07-01');
+CALL p_cierre();
+SELECT f_ingresos(DATE '2026-06-01', DATE '2026-07-01') AS clp, f_alertas() AS alertas FROM dual;
+SELECT sku, stock, minimo FROM productos WHERE stock <= minimo ORDER BY sku;
+@oracle/06_exportar.sql
+EXIT
+```
+
+Los procedimientos imprimen el informe con `DBMS_OUTPUT`. Las funciones devuelven los ingresos del período y la cantidad de productos que necesitan reposición según el stock actual.
+
+## 3. Consultar la copia en MongoDB
+
+Dejé el JSON en el repositorio para que esta parte se pueda probar por separado. Para recorrer el proceso completo, ejecuta antes la exportación de Oracle.
+
+Con MongoDB iniciado, corre este comando desde la misma carpeta del README. Ajusta la conexión si usas otro puerto o autenticación. La cuenta necesita permisos para crear colecciones e índices y para leer y modificar datos en `sonartienda_eft`.
 
 ```sh
 mongosh --norc --quiet "mongodb://127.0.0.1:27017" --file mongodb/sonar.js
 ```
 
-El resultado esperado es `MONGODB OK 15 controles`. El JSON incluido permite repetir esta parte sin tener Oracle instalado. Para demostrar la integración completa, ejecuta primero la exportación. El script usa el módulo fs de mongosh, por lo que necesita ejecutarse desde la raíz del código.
+El resultado esperado es `MONGODB OK 15 controles`. Usa una base de prueba. El script carga las colecciones vacías y verifica que coincidan con el archivo. Si encuentra diferencias, se detiene. Para probar el CRUD crea, consulta, modifica y elimina un producto temporal llamado `PRUEBA-01`.
 
-El script crea las colecciones si faltan, carga las vacías y compara los documentos con el archivo. Si hay diferencias de esquema o contenido, se detiene. Mantén esta base reservada para el ejemplo. El CRUD modifica y retira únicamente el producto temporal PRUEBA-01 que crea esa ejecución.
-
-En mongosh se pueden inspeccionar los datos con estas consultas.
+Para revisar el primer comprobante y ver qué productos hay que reponer, abre mongosh y ejecuta estas consultas.
 
 ```js
 use sonartienda_eft
@@ -99,36 +126,48 @@ db.ventas.findOne({ _id: 1001 })
 db.productos.find({ $expr: { $lte: ["$stock", "$minimo"] } }).sort({ _id: 1 })
 ```
 
-| Dato | Salida esperada con la muestra |
+| Datos de la muestra inicial | Resultado |
 |---|---|
-| Folios 1001 y 1002 | $62.000 y $33.000 CLP |
-| Junio de 2026 | 6 unidades por $95.000 CLP |
-| Reposición | COL-01 con 1 de mínimo 2 y VIN-01 con 2 de mínimo 3 |
-| Catálogo final | 4 productos y 2 comprobantes |
+| Folio 1001 | $62.000 |
+| Folio 1002 | $33.000 |
+| Total de junio de 2026 | 6 unidades por $95.000 |
+| Productos por reponer | Pin Estrella (1 de 2) y Lado Sur (2 de 3) |
 
 ## 4. Prueba opcional con dos cajas
 
-Usa **otro esquema desechable** recién instalado con los mismos datos. Esta prueba confirma una venta y cambia su saldo. Abre dos conexiones SQL*Plus al mismo usuario en ese esquema.
+Esta es la prueba de las últimas dos copias de Lado Sur. Hazla en **otro esquema de prueba** con la instalación inicial porque aquí sí se confirma la venta. Abre dos sesiones de SQL*Plus con el mismo usuario de ese esquema.
 
-En A, registra las últimas dos copias y deja pendiente la confirmación.
+En la caja A registra las dos copias y deja la venta sin confirmar.
 
 ```sql
 EXEC pkg_ventas.registrar(9001, DATE '2026-06-20', pkg_ventas.t_carrito(pkg_ventas.linea('VIN-01', 2)));
 ```
 
-En B, solicita otra copia. La llamada espera el bloqueo de A.
+En la caja B intenta vender una copia más. La llamada queda esperando.
 
 ```sql
 EXEC pkg_ventas.registrar(9002, DATE '2026-06-20', pkg_ventas.t_carrito(pkg_ventas.linea('VIN-01', 1)));
 ```
 
-En A ejecuta `COMMIT;`. En B debe aparecer ORA-20003. Comprueba el saldo 0 y el único folio 9001 en B.
+Vuelve a la caja A y ejecuta `COMMIT;`. La caja B debería mostrar `ORA-20003` por falta de stock. Con estas consultas en B se puede revisar que queden cero copias y que solo se haya registrado el folio 9001.
 
 ```sql
 SELECT stock FROM productos WHERE sku = 'VIN-01';
 SELECT folio FROM ventas WHERE folio IN (9001, 9002);
 ```
 
-## Alcance de la demostración
+## Resultados de las pruebas
 
-Cada venta admite hasta 20 líneas, un SKU distinto por línea y cantidades enteras de 1 a 9.999. El detalle queda cerrado ante cambios o eliminaciones. Los movimientos de devolución quedan fuera del caso. Las fechas son locales sin zona horaria. La exportación de SQL*Plus está pensada para la muestra, en una sola línea de hasta 32.767 caracteres. Un volumen mayor requiere paginar la extracción y adaptar los controles que fijan los valores de referencia.
+| Prueba | Resultado | Registro |
+|---|---|---|
+| Oracle Database XE 21.3 | 32 controles, incluida la reversión de 1.000 ventas | [oracle.log](evidencias/oracle.log) |
+| Dos cajas en Oracle | Una venta aceptada, la otra rechazada por stock insuficiente | [concurrencia.log](evidencias/concurrencia.log) |
+| MongoDB 8.0.40 con mongosh 2.14.3 | 15 controles con el mismo resultado en dos ejecuciones | [mongodb.log](evidencias/mongodb.log) |
+
+La versión de Oracle que probé fue XE 21c. Queda pendiente verificar los scripts en 19c.
+
+## Alcance y referencias
+
+Acoté cada venta a 20 productos distintos, con cantidades enteras de 1 a 9.999 por producto. Los detalles de las ventas quedan cerrados y las devoluciones quedaron fuera del proyecto. Las fechas son locales. La exportación de SQL*Plus está pensada para la muestra y usa una línea de hasta 32.767 caracteres. Para trabajar con más datos habría que dividir la exportación y ajustar los controles.
+
+Para el diseño, el logo, las portadas y los precios de referencia tomé como base la [sección de vinilos de Sonar Tienda](https://www.sonartienda.cl/categorias/vinilos/) y sus otras categorías. La vitrina reúne 92 productos de referencia. Los cuatro productos del examen son ficticios y todas las existencias son de prueba. Es una simulación académica independiente de la tienda. Las fuentes [Oswald](web/assets/OFL-oswald.txt) y [Quicksand](web/assets/OFL-quicksand.txt) incluyen sus licencias.
