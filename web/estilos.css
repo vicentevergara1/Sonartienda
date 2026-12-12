@@ -198,7 +198,6 @@ pre{font:14px/1.56 monospace;background:#f7f6f4;overflow:auto;padding:14px}
   .con-total .carro{font-size:14px;padding-inline:6px;gap:3px}
 }
 
-/* Mantiene visibles los cuatro saldos del ejemplo al proyectar desde un notebook. */
 @media (min-width:768px){
   #inventario small{display:inline;margin-left:9px;white-space:nowrap}
   dialog:has(.cifras){width:min(810px,94vw)}

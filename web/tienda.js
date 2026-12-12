@@ -201,6 +201,7 @@ function abrir(titulo, contenido, lateral=false) {
       <button data-accion="cerrar" aria-label="Cerrar">×</button>
     </div>${contenido}`;
   if (!ventana.open) ventana.showModal();
+  else ventana.focus({ preventScroll: true });
   ventana.scrollTop = 0;
 }
 
@@ -358,6 +359,12 @@ document.addEventListener("click", e => {
   const enlace = e.target.closest("a");
   if (!e.target.closest("#buscar") || enlace) resultados.hidden = true;
   if (!e.target.closest(".menu")) menu(false);
+  if (enlace?.hash === "#principal") {
+    e.preventDefault();
+    $("#principal").focus({ preventScroll: true });
+    $("#principal").scrollIntoView();
+    return;
+  }
   if (enlace && enlace.hash && enlace.hash === location.hash) {
     e.preventDefault();
     navegar();
@@ -390,6 +397,9 @@ document.addEventListener("click", e => {
       pintar();
       carrito();
       ventana.scrollTop = scroll;
+      if (accion !== "quitar") {
+        ventana.querySelector(`.cantidad[data-sku="${sku}"] [data-accion="${accion}"]`).focus({ preventScroll: true });
+      }
       break;
     }
     case "reiniciar":
