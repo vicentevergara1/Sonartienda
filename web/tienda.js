@@ -22,19 +22,40 @@ const importe = items => items.reduce((suma, i) => suma + i.cantidad * i.precio_
 const catalogo = nombre => "#/categorias/" + nombre + "/";
 const ficha = p => "#/producto/" + p.sku + "/";
 const inicial = () => ({ carrito: {}, ventas: [] });
+let avisoId;
 let estado = recuperar();
 let ultimaSeccion = "vinilos";
-let avisoId;
+
+// La muestra ya incluye los folios originales. Solo comprobamos las ventas locales.
+function estadoValido(datos) {
+  if (!Array.isArray(datos?.ventas) || !datos.carrito ||
+      typeof datos.carrito !== "object" || Array.isArray(datos.carrito)) return false;
+  const restantes = new Map(productos.map(p => [p.sku, p.stock]));
+  const folios = new Set(muestra.ventas.map(v => v._id));
+  const cabe = (sku, n) => Number.isInteger(n) && n > 0 && n <= restantes.get(sku);
+  for (const venta of datos.ventas) {
+    if (!Number.isSafeInteger(venta?._id) || venta._id < 1 || folios.has(venta._id) ||
+        typeof venta.fecha !== "string" || !Number.isFinite(Date.parse(venta.fecha)) ||
+        !Array.isArray(venta.items) || !venta.items.length || venta.items.length > 20) return false;
+    folios.add(venta._id);
+    const vistos = new Set();
+    for (const item of venta.items) {
+      if (!item || vistos.has(item.sku) || !cabe(item.sku, item.cantidad) ||
+          !Number.isSafeInteger(item.precio_unitario) || item.precio_unitario < 1) return false;
+      vistos.add(item.sku);
+      restantes.set(item.sku, restantes.get(item.sku) - item.cantidad);
+    }
+  }
+  const carrito = Object.entries(datos.carrito);
+  return carrito.length <= 20 && carrito.every(([sku, n]) => cabe(sku, n));
+}
 
 function recuperar() {
   try {
     const datos = JSON.parse(localStorage.getItem(clave));
-    if (datos && Array.isArray(datos.ventas) && datos.carrito &&
-      Object.entries(datos.carrito).every(([sku,n]) => porSku.has(sku) && Number.isInteger(n) && n > 0) &&
-      datos.ventas.every(v => Number.isInteger(v._id) && typeof v.fecha === "string" &&
-        v.items.every(i => porSku.has(i.sku) && Number.isInteger(i.cantidad) && i.cantidad > 0 &&
-          Number.isInteger(i.precio_unitario) && i.precio_unitario > 0))) return datos;
-  } catch { /* El modo privado puede impedir el acceso al almacenamiento. */ }
+    if (estadoValido(datos)) return datos;
+    if (datos !== null) avisar("Los datos locales son inconsistentes. Se muestran los saldos iniciales.");
+  } catch { avisar("No se pudieron leer los datos locales. Se muestran los saldos iniciales."); }
   return inicial();
 }
 
@@ -44,7 +65,6 @@ function guardar() {
   totalCarro();
 }
 
-// El JSON de Oracle ya incluye el descuento de los folios 1001 y 1002.
 function saldo(p) {
   return p.stock - estado.ventas.reduce((s, venta) =>
     s + (venta.items.find(i => i.sku === p.sku)?.cantidad || 0), 0);
@@ -230,6 +250,7 @@ function confirmar() {
 
 function comprobante(venta, nueva=false) {
   const esMuestra = muestra.ventas.includes(venta);
+  const total = importe(venta.items);
   abrir("Comprobante " + venta._id, `
     ${nueva ? '<p class="avance">Compra simulada registrada.</p>' : ""}
     <p class="nota">${venta.fecha.slice(0,10).split("-").reverse().join("/")} · ${esMuestra ? "Venta en tienda" : "Pedido en línea sin cobro"}</p>
@@ -238,8 +259,8 @@ function comprobante(venta, nueva=false) {
       <tbody>${venta.items.map(i => `<tr><td>${texto(porSku.get(i.sku).nombre)}<small>${i.sku}</small></td>
         <td>${i.cantidad}</td><td>${pesos(i.precio_unitario)}</td><td>${pesos(i.precio_unitario * i.cantidad)}</td></tr>`).join("")}</tbody>
     </table>
-    <div class="total">Total <span>${pesos(importe(venta.items))}</span></div>
-    <details><summary>Ver documento JSON</summary><pre>${texto(JSON.stringify(venta,null,2))}</pre></details>
+    <div class="total">Total <span>${pesos(total)}</span></div>
+    <details><summary>Ver documento JSON</summary><pre>${texto(JSON.stringify({ ...venta, total }, null, 2))}</pre></details>
     <div class="botones">
       <button data-accion="panel" class="primario">Ver ventas y stock</button>
       <a class="secundario" href="#/categorias/vinilos/">Volver a Vinilos</a>
@@ -332,7 +353,8 @@ document.addEventListener("click", e => {
     e.preventDefault();
     navegar();
   }
-  if (e.target === ventana) {
+  // Al confirmar con doble clic, el segundo puede caer fuera del comprobante.
+  if (e.target === ventana && e.detail === 1) {
     const r = ventana.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) ventana.close();
   }
