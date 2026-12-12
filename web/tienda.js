@@ -26,22 +26,27 @@ let avisoId;
 let estado = recuperar();
 let ultimaSeccion = "vinilos";
 
-// La muestra ya incluye los folios originales. Solo comprobamos las ventas locales.
+function fechaValida(valor) {
+  if (typeof valor !== "string" || valor.length !== 19) return false;
+  const fecha = new Date(valor + "Z");
+  return Number.isFinite(fecha.getTime()) && fecha.toISOString().slice(0, 19) === valor;
+}
+
 function estadoValido(datos) {
   if (!Array.isArray(datos?.ventas) || !datos.carrito ||
       typeof datos.carrito !== "object" || Array.isArray(datos.carrito)) return false;
   const restantes = new Map(productos.map(p => [p.sku, p.stock]));
-  const folios = new Set(muestra.ventas.map(v => v._id));
+  let ultimoFolio = Math.max(...muestra.ventas.map(v => v._id));
   const cabe = (sku, n) => Number.isInteger(n) && n > 0 && n <= restantes.get(sku);
   for (const venta of datos.ventas) {
-    if (!Number.isSafeInteger(venta?._id) || venta._id < 1 || folios.has(venta._id) ||
-        typeof venta.fecha !== "string" || !Number.isFinite(Date.parse(venta.fecha)) ||
+    if (venta?._id !== ultimoFolio + 1 || !fechaValida(venta.fecha) ||
         !Array.isArray(venta.items) || !venta.items.length || venta.items.length > 20) return false;
-    folios.add(venta._id);
+    ultimoFolio = venta._id;
     const vistos = new Set();
     for (const item of venta.items) {
       if (!item || vistos.has(item.sku) || !cabe(item.sku, item.cantidad) ||
-          !Number.isSafeInteger(item.precio_unitario) || item.precio_unitario < 1) return false;
+          !Number.isInteger(item.precio_unitario) || item.precio_unitario < 1 ||
+          item.precio_unitario > 999_999_999) return false;
       vistos.add(item.sku);
       restantes.set(item.sku, restantes.get(item.sku) - item.cantidad);
     }
