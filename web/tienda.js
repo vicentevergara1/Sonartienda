@@ -260,7 +260,11 @@ function comprobante(venta, nueva=false) {
         <td>${i.cantidad}</td><td>${pesos(i.precio_unitario)}</td><td>${pesos(i.precio_unitario * i.cantidad)}</td></tr>`).join("")}</tbody>
     </table>
     <div class="total">Total <span>${pesos(total)}</span></div>
-    <details><summary>Ver documento JSON</summary><pre>${texto(JSON.stringify({ ...venta, total }, null, 2))}</pre></details>
+    <details>
+      <summary>Ver documento JSON</summary>
+      ${esMuestra ? '<p class="nota">La página calcula y añade el campo <b>total</b> solo en esta vista. El archivo original conserva el folio, la fecha y los productos.</p>' : ""}
+      <pre>${texto(JSON.stringify({ ...venta, total }, null, 2))}</pre>
+    </details>
     <div class="botones">
       <button data-accion="panel" class="primario">Ver ventas y stock</button>
       <a class="secundario" href="#/categorias/vinilos/">Volver a Vinilos</a>
